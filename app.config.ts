@@ -3,7 +3,7 @@ import type { ExpoConfig } from 'expo/config'
 const config: ExpoConfig = {
   name: '柴记账',
   slug: 'chai-app',
-  version: '0.1.0',
+  version: '0.2.0',
   icon: './assets/icon.png',
   scheme: 'chai-accounting',
   orientation: 'default',
@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   platforms: ['android', 'web'],
   android: {
     package: 'me.sikehuhu.chai',
-    versionCode: 5,
+    versionCode: 6,
     softwareKeyboardLayoutMode: 'resize',
     permissions: [],
     blockedPermissions: ['android.permission.RECORD_AUDIO', 'android.permission.READ_CONTACTS', 'android.permission.CAMERA'],
