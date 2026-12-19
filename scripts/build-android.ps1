@@ -152,7 +152,8 @@ try {
     $packagePattern = "^package: name='" + [regex]::Escape($expectedPackage) + "'"
     if (-not ($badging | Where-Object { $_ -match $packagePattern })) { throw 'APK package name is incorrect.' }
     if ($badging -match 'application-debuggable') { throw 'APK must not be debuggable.' }
-    if ($badging -match 'android\.permission\.(RECORD_AUDIO|READ_CONTACTS|CAMERA)') { throw 'APK includes a blocked permission.' }
+    if ($badging -match 'android\.permission\.(READ_CONTACTS|CAMERA)') { throw 'APK includes a blocked permission.' }
+    if (-not ($badging | Where-Object { $_ -match 'android\.permission\.RECORD_AUDIO' })) { throw 'APK is missing the microphone permission.' }
 
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($apk)

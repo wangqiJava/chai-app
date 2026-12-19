@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { ChevronRight } from 'lucide-react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { CalendarStats, CategoryRatio, Trend } from '../api/stats'
 import { formatMoney } from '../lib/bookkeeping'
@@ -18,7 +19,7 @@ export function MoneySummary({ income, expense, balance }: { income: string, exp
   ].map(item => <View key={item.label} style={{ flex: 1, minWidth: 0, gap: 8 }}><Text style={ui.muted}>{item.label}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={[styles.money, { fontSize: 16, color: item.color }]}>¥{formatMoney(item.value)}</Text></View>)}</View>
 }
 
-export function CategoryChart({ data }: { data: CategoryRatio }) {
+export function CategoryChart({ data, onCategory }: { data: CategoryRatio, onCategory?: (item: CategoryRatio['list'][number]) => void }) {
   const { colors, ui } = useTheme()
   const styles = useStyles()
   const palette = [colors.brandAction, '#F59E0B', '#10B981', '#EC4899', '#06B6D4', '#8B5CF6']
@@ -30,11 +31,12 @@ export function CategoryChart({ data }: { data: CategoryRatio }) {
       <Circle cx={100} cy={100} r={76} fill="none" stroke={colors.line} strokeWidth={24} />
       {parts.map((part, index) => part.fraction > 0 && <Circle key={data.list[index].categoryId} cx={100} cy={100} r={76} fill="none" stroke={palette[index % palette.length]} strokeWidth={24} strokeDasharray={`${part.fraction * circumference} ${circumference}`} strokeDashoffset={-part.start * circumference} rotation={-90} origin="100,100" />)}
     </Svg><View style={{ position: 'absolute', width: 120, height: 200, alignItems: 'center', justifyContent: 'center', gap: 4 }}><Text style={ui.muted}>最高单项</Text><Text numberOfLines={1} style={ui.sectionTitle}>{data.list[0]?.category?.name || '未分类'}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.brand, fontSize: 15, fontWeight: '700', maxWidth: '100%' }}>¥{formatMoney(data.list[0]?.amount)}</Text></View></View>
-    {data.list.map((item, index) => <View key={item.categoryId} style={styles.categoryRow}>
+    {data.list.map((item, index) => <Pressable key={item.categoryId} accessibilityRole="button" accessibilityLabel={`查看${item.category?.name || '已停用分类'}明细`} onPress={() => onCategory?.(item)} style={({ pressed }) => [styles.categoryRow, pressed && ui.pressed]}>
       <CategorySymbol category={item.category} accent={palette[index % palette.length]} />
-      <View style={{ flex: 1, gap: 4 }}><Text style={ui.body}>{index + 1}. {item.category?.name || '已停用分类'}</Text><Text style={ui.muted}>{item.ratio.toFixed(2)}%</Text></View>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text numberOfLines={1} style={ui.body}>{index + 1}. {item.category?.name || '已停用分类'}</Text><Text style={ui.muted}>{item.ratio.toFixed(2)}%</Text></View>
       <Text style={[styles.money, { fontSize: 16, maxWidth: '60%' }]}>¥{formatMoney(item.amount)}</Text>
-    </View>)}
+      <ChevronRight size={16} color={colors.muted} />
+    </Pressable>)}
   </View>
 }
 

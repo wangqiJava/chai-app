@@ -32,3 +32,11 @@ export function updateTransaction(id: string, data: TransactionInput, signal?: A
 export function deleteTransaction(id: string, signal?: AbortSignal) {
   return request<{ id: string }>(`/transactions/${encodeURIComponent(id)}`, { method: 'DELETE', signal })
 }
+
+export type BatchItemInput = {
+  categoryId: string, type: TransactionType, amount: string, date: string, remark?: string,
+}
+
+export function createBatch(data: { ledgerId: string, items: BatchItemInput[] }, signal?: AbortSignal) {
+  return request<{ items: Transaction[] }>('/transactions/batch', { method: 'POST', body: data, signal })
+}

@@ -1,3 +1,5 @@
+import { Platform } from 'react-native'
+import { File } from 'expo-file-system'
 import { clearSession, getSessionGeneration, getTokens, isTokenPair, restoreTokens, setSessionTokens } from './token-storage'
 import type { TokenPair } from './token-storage'
 
@@ -8,6 +10,7 @@ type Options = {
   query?: Record<string, string | number | boolean | undefined>
   signal?: AbortSignal
   auth?: boolean
+  timeoutMs?: number
 }
 
 export class ApiError extends Error {
@@ -37,7 +40,7 @@ async function send<T>(path: string, options: Options, token?: string): Promise<
   if (options.signal?.aborted) abort()
   options.signal?.addEventListener('abort', abort)
   let timedOut = false
-  const timeout = setTimeout(() => { timedOut = true; controller.abort() }, 15000)
+  const timeout = setTimeout(() => { timedOut = true; controller.abort() }, options.timeoutMs ?? 15000)
   const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData
   try {
     const response = await fetch(url.toString(), {
@@ -124,6 +127,13 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
 
 export function upload<T>(path: string, file: { uri: string, name: string, type: string }, signal?: AbortSignal) {
   const data = new FormData()
-  data.append('file', file as unknown as Blob)
-  return request<T>(path, { method: 'POST', body: data, signal })
+  if (Platform.OS === 'web') {
+    data.append('file', file as unknown as Blob)
+  } else {
+    const local = new File(file.uri)
+    if (!local.exists || !local.size) throw new ApiError('录音文件无法读取，请重试')
+    // Expo fetch reads File.bytes(); the legacy React Native URI object is unsupported.
+    data.append('file', local)
+  }
+  return request<T>(path, { method: 'POST', body: data, signal, timeoutMs: 25000 })
 }
